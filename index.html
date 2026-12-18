@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Deal Intelligence Agent</title>
+<style>
+body{font-family:Arial; background:#f2f2f2; margin:0; padding:20px}
+h1{text-align:center}
+.container{display:flex; gap:20px; max-width:1000px; margin:auto}
+.left{flex:2; background:white; padding:20px; border-radius:10px}
+.right{flex:1; background:#fff3cd; padding:20px; border-radius:10px}
+#chat{height:300px; overflow-y:auto; border:1px solid #ddd; padding:10px; margin:10px 0}
+.msg{padding:8px; margin:5px 0; border-radius:8px}
+.user{background:#d1e7ff; text-align:right}
+.ai{background:#e2e2e2}
+input,select{width:100%; padding:10px; margin:5px 0}
+button{width:100%; padding:12px; background:black; color:white; border:none; border-radius:8px; cursor:pointer}
+</style>
+</head>
+<body>
+<h1>🧠 Deal Intelligence Agent + Hindsight Memory</h1>
+
+<div class="container">
+  <div class="left">
+    <label>Select Prospect:</label>
+    <select id="user_id">
+      <option value="ramesh">Ramesh - TechPro Hyderabad</option>
+      <option value="priya">Priya - CloudKite Pvt Ltd</option>
+      <option value="arjun">Arjun - FinEdge</option>
+    </select>
+
+    <div id="chat"></div>
+
+    <input id="message" placeholder="Type message... Ex: Ramesh is calling again, what to say?">
+    <button onclick="send()">Send</button>
+  </div>
+
+  <div class="right">
+    <h3>🧠 Hindsight Memory</h3>
+    <p>What agent remembered:</p>
+    <div id="memory">No memory yet. Chat first.</div>
+    <hr>
+    <h3>💼 Deal Info</h3>
+    <div id="deal">Select a prospect</div>
+  </div>
+</div>
+
+<script>
+async function send(){
+  let user_id = document.getElementById("user_id").value;
+  let msg = document.getElementById("message").value;
+  if(!msg) return;
+
+  document.getElementById("chat").innerHTML += `<div class="msg user">${msg}</div>`;
+  document.getElementById("message").value = "";
+
+  let res = await fetch("/chat", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({user_id:user_id, message:msg})
+  });
+  let data = await res.json();
+
+  document.getElementById("chat").innerHTML += `<div class="msg ai">${data.reply}</div>`;
+  document.getElementById("memory").innerText = JSON.stringify(data.memory_used, null, 2);
+  document.getElementById("deal").innerText = JSON.stringify(data.deal, null, 2);
+}
+</script>
+</body>
+</html>
